@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Citizen — Единое приложение горожанина</title>
+  <meta name="description" content="Сайт-проводник к Telegram-боту Smart Citizen." />
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Leaflet (для выбора точки на карте) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<header class="siteHeader">
+  <div class="container headerInner">
+    <a class="brand" href="#top" aria-label="На главную">
+      <!-- Вариант 1: картинка-логотип -->
+      <img class="brandLogo" src="assets/logo.png" alt="Aqyldy Qala" />
+      <div class="brandText">
+        <div class="brandTitle">Aqyldy Qala</div>
+        <div class="brandSub">Городские обращения в 1 минуту</div>
+      </div>
+    </a>
+
+    <nav class="headerNav" aria-label="Навигация">
+      <a class="navLink" href="#how">Как работает</a>
+      <a class="navLink" href="#benefits">Преимущества</a>
+      <a class="navLink" href="#faq">Вопросы</a>
+    </nav>
+
+    <div class="headerActions">
+      <a id="openBotTop" class="btn btnPrimary" href="#">Открыть бота</a>
+
+      <!-- бургер для мобилки -->
+      <button id="burger" class="burger" type="button" aria-label="Открыть меню">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- моб. меню (если у тебя уже есть — просто привяжи стили ниже) -->
+  <div id="mobileMenu" class="mobileMenu">
+    <a href="#how">Как работает</a>
+    <a href="#benefits">Преимущества</a>
+    <a href="#faq">Вопросы</a>
+    <a id="openBotMobile" href="#">Открыть бота</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="heroTop">
+        <div class="badge"><i></i> Smart Citizen App — «Единое приложение горожанина»</div>
+        <h1>Сообщайте о проблемах города за 1 минуту</h1>
+        <p class="sub">
+          Дороги, освещение, мусор и другое — всё уже есть в Telegram-боте.
+          Этот сайт — быстрый вход и наглядный пример обращения + карта с выбором точки.
+        </p>
+
+        <div class="ctaRow">
+          <a class="btn primary" id="openBotHero" href="https://t.me/" rel="noopener">Перейти в Telegram-бот</a>
+          <a class="btn ghost" href="#how">Как это работает</a>
+        </div>
+
+        <div class="hint">
+          Если Telegram не открылся — откройте сайт на телефоне или используйте QR-код ниже.
+        </div>
+      </div>
+
+      <!-- BIG ISLAND -->
+      <div class="island">
+        <div class="islandHeader">
+          <div class="islandTitle">Наглядный пример обращения (редактируемый)</div>
+          <div class="islandPills">
+            <span class="pill">Фото + описание</span>
+            <span class="pill">Категория</span>
+            <span class="pill">Точка на карте</span>
+          </div>
+        </div>
+
+        <div class="islandGrid">
+          <!-- Editable request block -->
+          <div class="exampleCard">
+            <div class="exampleTop">
+              <div class="chip gray">Демо-обращение</div>
+              <div class="chip success"><i></i>&nbsp;Статус: черновик</div>
+            </div>
+
+            <!-- Фото -->
+            <div class="photoUpload">
+              <label class="photoDrop" for="photoInput">
+                <input id="photoInput" type="file" accept="image/*" />
+                <div class="photoPreview" id="photoPreview">
+                  <div class="photoPlaceholder">
+                    Нажмите или перетащите фото<br><span class="photoSub">JPG / PNG</span>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Поля -->
+            <div class="formGrid">
+              <div class="field">
+                <label>Категория</label>
+                <select id="categorySelect">
+                  <option value="Дороги">Дороги</option>
+                  <option value="Освещение" selected>Освещение</option>
+                  <option value="Мусор">Мусор</option>
+                  <option value="ЖКХ">ЖКХ</option>
+                  <option value="Благоустройство">Благоустройство</option>
+                  <option value="Другое">Другое</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Город / район</label>
+                <input id="cityInput" type="text" value="Петропавловск" placeholder="Например: Петропавловск" />
+              </div>
+
+              <div class="field fieldFull">
+                <label>Описание проблемы</label>
+                <textarea id="descInput" rows="3" placeholder="Коротко опишите: что сломано, где, насколько срочно"></textarea>
+                <div class="small muted" id="descHint">Например: “Не горит фонарь у подъезда №3, темно вечером”.</div>
+              </div>
+
+              <div class="field fieldFull">
+                <label>Точка на карте</label>
+                <div class="coordRow">
+                  <input id="latInput" type="text" readonly placeholder="Широта (lat)" />
+                  <input id="lngInput" type="text" readonly placeholder="Долгота (lng)" />
+                  <button class="btn smallBtn" id="useMyLocation" type="button">Моё местоположение</button>
+                </div>
+                <div class="small muted">Кликните по карте справа — маркер станет на точку проблемы.</div>
+              </div>
+            </div>
+
+            <!-- Итог -->
+            <div class="rows" style="margin-top:10px">
+              <div class="row"><span>Категория</span><b id="outCategory">Освещение</b></div>
+              <div class="row"><span>Локация</span><b id="outCity">Петропавловск</b></div>
+              <div class="row"><span>Координаты</span><b id="outCoords">—</b></div>
+            </div>
+
+            <div class="timeline">
+              <div class="steps" aria-hidden="true">
+                <span class="on"></span><span></span><span></span><span></span>
+              </div>
+              <div>Черновик → Отправка в Telegram → Принято → Решено</div>
+            </div>
+
+            <div class="ctaRow" style="margin-top:6px">
+              <a class="btn primary" id="openBotWithDraft" href="https://t.me/" rel="noopener">Отправить в бота</a>
+              <button class="btn ghost" id="resetDraft" type="button">Сбросить</button>
+            </div>
+
+            <div class="small muted">
+              Бот не может автоматически “забрать” фото/локацию с сайта. Мы откроем Telegram и покажем готовый текст —
+              останется прикрепить фото и отправить геолокацию в боте.
+            </div>
+          </div>
+
+          <!-- Map block -->
+          <div class="mapCard">
+            <div class="mapHead">
+              <div>
+                <div class="mapTitle">Карта выбора точки (OSM)</div>
+                <div class="mapSub">Кликни по карте — маркер поставится на место проблемы.</div>
+              </div>
+
+              <a class="btn smallBtn" id="openBotMap" href="https://t.me/" rel="noopener">Открыть бота</a>
+            </div>
+
+            <div class="mapWrap">
+              <div id="leafletMap" class="leafletMap" aria-label="Карта выбора точки"></div>
+            </div>
+
+            <div class="mapNote">
+              В боте отправь геолокацию точкой — и обращение будет привязано к месту.
+            </div>
+          </div>
+        </div>
+
+        <div class="islandFooter">
+          <div class="small">Ссылка на бота: <span id="botLinkText" class="muted"></span></div>
+          <div class="qrWrap">
+            <div class="qr" id="qrBox">QR<br><span class="qrSub">(будет сгенерирован)</span></div>
+            <div class="small muted">
+              Совет: если сайт открыт на компьютере — отсканируй QR телефоном.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="container">
+      <h2 class="sectionTitle">Как это работает</h2>
+      <p class="sectionSub">3 простых шага — и ваше обращение уйдёт через Telegram-бот.</p>
+
+      <div class="grid3">
+        <div class="miniCard">
+          <div class="ico">📷</div>
+          <h3>1) Фото и описание</h3>
+          <p>Сделайте фото и коротко опишите проблему.</p>
+        </div>
+        <div class="miniCard">
+          <div class="ico">📍</div>
+          <h3>2) Точка на карте</h3>
+          <p>Выберите точку на карте на сайте или отправьте локацию в Telegram.</p>
+        </div>
+        <div class="miniCard">
+          <div class="ico">✅</div>
+          <h3>3) Статус и уведомления</h3>
+          <p>Следите за статусом прямо в боте.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFITS -->
+  <section id="benefits">
+    <div class="container">
+      <h2 class="sectionTitle">Почему это удобно</h2>
+      <p class="sectionSub">Сайт — это быстрый вход и черновик, а отправка/статусы — в Telegram.</p>
+
+      <div class="grid2">
+        <div class="list">
+          <div class="li"><i>✓</i><div><b>Не нужно отдельное приложение</b><br><span>Всё внутри Telegram.</span></div></div>
+          <div class="li"><i>✓</i><div><b>Фото + точка</b><br><span>Обращение понятнее и точнее.</span></div></div>
+          <div class="li"><i>✓</i><div><b>Категории</b><br><span>Удобно сортировать обращения.</span></div></div>
+          <div class="li"><i>✓</i><div><b>AI-классификация</b><br><span>Автоматическое определение типа обращения.</span></div></div>
+        </div>
+
+        <div class="ctaCard">
+          <h3 class="ctaTitle">Готовы отправить обращение?</h3>
+          <p class="ctaText">Нажмите кнопку — бот откроется в Telegram.</p>
+          <a class="btn primary" id="openBotCta" href="https://t.me/" rel="noopener">Открыть Telegram-бот</a>
+          <div class="small muted">Если не открылось — используйте QR на главном блоке.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="container">
+      <h2 class="sectionTitle">Вопросы и ответы</h2>
+      <p class="sectionSub">Коротко и по делу.</p>
+
+      <div class="faq" id="faqList">
+        <div class="faqItem">
+          <button class="faqBtn" type="button">
+            Нужно ли устанавливать отдельное приложение?
+            <span class="chev" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 15.5l-7-7 1.4-1.4L12 12.7l5.6-5.6L19 8.5l-7 7z"/></svg>
+            </span>
+          </button>
+          <div class="faqPanel">Нет. Всё работает в Telegram-боте, сайт — это быстрый вход и черновик обращения.</div>
+        </div>
+
+        <div class="faqItem">
+          <button class="faqBtn" type="button">
+            Можно ли выбрать точку проблемы на карте?
+            <span class="chev" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 15.5l-7-7 1.4-1.4L12 12.7l5.6-5.6L19 8.5l-7 7z"/></svg>
+            </span>
+          </button>
+          <div class="faqPanel">Да. Кликните по карте — маркер встанет на точку, координаты появятся в форме.</div>
+        </div>
+
+        <div class="faqItem">
+          <button class="faqBtn" type="button">
+            Почему фото/локация не отправляются автоматически с сайта?
+            <span class="chev" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 15.5l-7-7 1.4-1.4L12 12.7l5.6-5.6L19 8.5l-7 7z"/></svg>
+            </span>
+          </button>
+          <div class="faqPanel">Telegram не позволяет сайтам “вкладывать” файлы и геолокацию напрямую. Сайт формирует черновик, а отправка делается в боте.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot">
+      <div class="footLeft">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2l9 5v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7l9-5zm0 2.2L5 8v14h14V8l-7-3.8zM7 11h10v2H7v-2zm0 4h10v2H7v-2z"/></svg>
+          </div>
+          <div>
+            <div class="brandTitle">Smart Citizen</div>
+            <div class="brandSub">Сайт-проводник к Telegram-боту</div>
+          </div>
+        </div>
+        <div class="copy">© <span id="year"></span> Smart Citizen</div>
+      </div>
+
+      <div class="footRight">
+        <a class="btn primary" id="openBotFooter" href="https://t.me/" rel="noopener">Открыть бота</a>
+        <a class="btn ghost" href="#top">Наверх</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
